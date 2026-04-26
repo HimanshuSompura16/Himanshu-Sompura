@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="gu" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="theme-color" content="#03030a">
+<meta name="description" content="Gujarati Braille Learning App – Phool-Pandadi by Himanshu Sompura">
+<title>ગુજરાતી બ્રેઇલ | Gujarati Braille App</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;600;700&family=Orbitron:wght@600;800;900&family=Exo+2:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════ TOKENS ══════════════════════════ */
+:root{
+  --bg0:#03030a;--bg1:#07070f;--bg2:#0d0d1a;--bg3:#121228;
+  --card:#181830;--card2:#1e1e3a;--brd:#252548;--brd2:#323260;
+  --gold:#f5c400;--gold2:#ffe566;--goldD:#a07800;
+  --amber:#ff9200;--green:#00e676;--grn2:#00b050;
+  --red:#ff3355;--blue:#4fc3f7;--purple:#ce93d8;--cyan:#26c6da;
+  --text:#eeeeff;--tx2:#9090c0;--mut:#44447a;
+  --don:#f5c400;--dglow:rgba(245,196,0,.75);
+  --r:14px;--r2:20px;--r3:24px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg0);color:var(--text);font-family:'Exo 2',sans-serif;
+  min-height:100vh;overflow-x:hidden;-webkit-tap-highlight-color:transparent;
+  user-select:none;
+}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 80% 45% at 10% 0%,rgba(245,196,0,.07),transparent 60%),
+    radial-gradient(ellipse 60% 35% at 90% 100%,rgba(79,195,247,.05),transparent 50%);
+}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg0)}::-webkit-scrollbar-thumb{background:var(--brd);border-radius:3px}
+
+/* ══════════════════════════ SCREENS ══════════════════════════ */
+.sc{display:none;min-height:100vh;position:relative;z-index:1;flex-direction:column}
+.sc.active{display:flex;animation:scIn .3s ease}
+@keyframes scIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.sb{flex:1;overflow-y:auto;padding:14px 13px 36px;display:flex;flex-direction:column;align-items:center;gap:13px}
+
+/* ══════════════════════════ COMMON ══════════════════════════ */
+.topbar{background:var(--bg2);border-bottom:1px solid var(--brd);padding:9px 13px;display:flex;align-items:center;gap:9px;flex-shrink:0}
+.bbk{background:var(--bg3);border:1.5px solid var(--brd);border-radius:10px;color:var(--tx2);padding:7px 12px;font-size:.78rem;font-weight:700;display:flex;align-items:center;gap:5px;transition:all .18s;flex-shrink:0}
+.bbk:hover{border-color:var(--gold);color:var(--gold)}
+.btn{background:linear-gradient(135deg,var(--amber),var(--gold));border:none;border-radius:var(--r);padding:13px 28px;font-family:'Orbitron',sans-serif;font-size:.83rem;font-weight:800;color:#000;letter-spacing:1px;transition:all .2s;box-shadow:0 4px 18px rgba(245,196,0,.28);min-width:130px}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 26px rgba(245,196,0,.45)}
+.btn:active{transform:none}
+.btn[disabled]{opacity:.4;cursor:not-allowed;transform:none}
+.btng{background:var(--bg3);border:1.5px solid var(--brd);border-radius:var(--r);padding:10px 18px;font-family:'Orbitron',sans-serif;font-size:.73rem;color:var(--tx2);letter-spacing:1px;transition:all .2s}
+.btng:hover{border-color:var(--gold);color:var(--gold)}
+.br{display:flex;gap:9px;flex-wrap:wrap;justify-content:center}
+
+/* ══════════════════════════ BRAILLE CELL ══════════════════════════ */
+.bc{background:#04040e;border:2px solid var(--brd);border-radius:11px;padding:12px 11px;display:inline-flex;flex-direction:column;gap:8px}
+.brow{display:flex;gap:10px}
+.bd{width:18px;height:18px;border-radius:50%;border:2px solid var(--brd2);background:var(--bg3);transition:all .2s}
+.bd.on{background:var(--don);border-color:var(--gold2);box-shadow:0 0 10px var(--dglow)}
+.bc.lg{padding:17px 15px;gap:11px}.bc.lg .bd{width:24px;height:24px}.bc.lg .brow{gap:13px}
+.bc.xl{padding:20px 18px;gap:13px}.bc.xl .bd{width:30px;height:30px}.bc.xl .brow{gap:15px}
+.bc.sm{padding:7px 6px;gap:5px}.bc.sm .bd{width:10px;height:10px}.bc.sm .brow{gap:5px}
+
+/* ══════════════════════════ HOME SCREEN ══════════════════════════ */
+#home{background:radial-gradient(ellipse 100% 55% at 50% -5%,rgba(245,196,0,.09),transparent 65%)}
+.hero{text-align:center;padding:26px 16px 20px;border-bottom:1px solid var(--brd);position:relative}
+.hero::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(245,196,0,.04),transparent);pointer-events:none}
+.hflower{font-size:2.6rem;display:block;animation:float 4s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-8px) rotate(5deg)}}
+.htitle{font-family:'Orbitron',sans-serif;font-weight:900;font-size:clamp(1.1rem,5vw,1.85rem);color:var(--gold);letter-spacing:2px;text-shadow:0 0 24px rgba(245,196,0,.4)}
+.hsub{font-family:'Noto Sans Gujarati',sans-serif;font-size:clamp(.88rem,2.5vw,1.08rem);color:var(--tx2);margin-top:3px}
+.htag{display:inline-block;margin-top:8px;background:rgba(245,196,0,.1);border:1px solid rgba(245,196,0,.28);border-radius:30px;padding:3px 13px;font-size:.68rem;color:var(--gold);letter-spacing:2px}
+
+/* XP bar home */
+.xp-home{display:flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--brd);border-radius:var(--r);padding:9px 14px;width:100%;max-width:680px}
+.xp-home .xpl{font-family:'Orbitron',sans-serif;font-size:.58rem;color:var(--purple);letter-spacing:1px;white-space:nowrap}
+.xp-bg{flex:1;height:7px;background:var(--brd);border-radius:4px;overflow:hidden}
+.xp-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--blue));border-radius:4px;transition:width .6s}
+.xp-v{font-family:'Orbitron',sans-serif;font-size:.62rem;color:var(--blue);min-width:28px;text-align:right}
+
+/* Mode row */
+.mode-row{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;width:100%;max-width:680px}
+.mc{background:var(--card);border:1.5px solid var(--brd);border-radius:var(--r2);padding:15px 9px;display:flex;flex-direction:column;align-items:center;gap:5px;transition:all .2s;text-align:center}
+.mc:hover{border-color:rgba(245,196,0,.45);transform:translateY(-2px);box-shadow:0 4px 18px rgba(245,196,0,.1)}
+.mc .mi{font-size:1.7rem}
+.mc .mn{font-family:'Orbitron',sans-serif;font-size:.6rem;color:var(--gold);letter-spacing:1px}
+.mc .ms{font-size:.67rem;color:var(--mut);line-height:1.3}
+
+/* Level list */
+.lv-list{display:flex;flex-direction:column;gap:8px;width:100%;max-width:680px}
+.lvc{background:var(--card);border:1.5px solid var(--brd);border-radius:var(--r2);padding:13px 15px;display:flex;align-items:center;gap:13px;transition:all .2s;text-align:left;width:100%;position:relative;overflow:hidden}
+.lvc::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(245,196,0,.05),transparent 55%);opacity:0;transition:opacity .2s}
+.lvc:hover:not([disabled])::before,.lvc:focus-visible:not([disabled])::before{opacity:1}
+.lvc:hover:not([disabled]){border-color:rgba(245,196,0,.4);transform:translateX(3px)}
+.lvc[disabled]{opacity:.32;cursor:not-allowed;filter:grayscale(.7)}
+.lvc.done{border-color:rgba(0,230,118,.22)}
+.lvn{font-family:'Orbitron',sans-serif;font-weight:900;font-size:1.45rem;color:var(--gold);min-width:30px;text-align:center}
+.lvc.done .lvn{color:var(--green)}
+.lvi{flex:1}
+.lvt{font-size:.93rem;font-weight:700;color:var(--text)}
+.lvg{font-family:'Noto Sans Gujarati',sans-serif;font-size:.78rem;color:var(--tx2);margin-top:1px}
+.lvr{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.lvs{font-size:.9rem;min-width:46px;text-align:right}
+.lvp{font-family:'Orbitron',sans-serif;font-size:.6rem;color:var(--green)}
+
+/* Badges */
+.badges-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%;max-width:680px}
+.badge-chip{background:var(--card);border:1px solid var(--brd);border-radius:10px;padding:7px 11px;display:flex;align-items:center;gap:6px;font-size:.7rem;color:var(--tx2)}
+.badge-chip.earned{border-color:var(--goldD);color:var(--gold);background:rgba(245,196,0,.08)}
+.badge-chip .bi{font-size:1.1rem}
+
+/* Credits */
+.credits{background:var(--card);border:1px solid var(--brd);border-radius:var(--r);padding:13px 15px;font-size:.77rem;color:var(--tx2);line-height:1.9;width:100%;max-width:680px}
+.credits strong{color:var(--gold)}
+.credits .ct{font-family:'Orbitron',sans-serif;font-size:.58rem;letter-spacing:2px;color:var(--mut);text-transform:uppercase;margin-bottom:7px}
+
+/* sec label */
+.sl{font-size:.65rem;color:var(--mut);letter-spacing:3px;text-transform:uppercase;margin-bottom:8px;padding-left:2px;align-self:flex-start;width:100%;max-width:680px}
+
+/* ══════════════════════════ CHART SCREEN ══════════════════════════ */
+.fbar{display:flex;gap:7px;flex-wrap:wrap;padding:9px 13px;border-bottom:1px solid var(--brd);background:var(--bg2)}
+.fchip{background:var(--bg3);border:1px solid var(--brd);border-radius:18px;padding:4px 11px;font-size:.68rem;color:var(--tx2);transition:all .18s}
+.fchip.act{background:rgba(245,196,0,.12);border-color:var(--gold);color:var(--gold)}
+.rg{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;padding:13px}
+.rc{background:var(--card2);border:1.5px solid var(--brd);border-radius:var(--r);padding:13px 9px;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:86px;transition:all .2s;cursor:pointer;animation:cRv .35s ease both}
+@keyframes cRv{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
+.rc:hover{border-color:var(--gold);box-shadow:0 0 16px rgba(245,196,0,.14)}
+.rc.mst{border-color:var(--grn2);opacity:.72}
+.rcc{font-family:'Noto Sans Gujarati',sans-serif;font-size:1.9rem;color:#fff;line-height:1}
+.rcr{font-size:.58rem;color:var(--mut);letter-spacing:1px;text-transform:uppercase}
+.rcd{font-size:.56rem;color:var(--gold);margin-top:1px}
+.rcs{font-size:1.1rem;color:var(--tx2)}
+
+/* ══════════════════════════ FLASH SCREEN ══════════════════════════ */
+.flash-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px 13px}
+.fcard{width:100%;max-width:300px;min-height:210px;background:var(--card2);border:2px solid var(--brd);border-radius:var(--r2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;padding:22px;cursor:pointer;transition:all .28s;position:relative}
+.fcard:hover{border-color:var(--gold);box-shadow:0 0 26px rgba(245,196,0,.14)}
+.ffront,.fback{display:flex;flex-direction:column;align-items:center;gap:9px}
+.fback{display:none}
+.fcard.flipped .ffront{display:none}
+.fcard.flipped .fback{display:flex}
+.fch{font-family:'Noto Sans Gujarati',sans-serif;font-size:3.8rem;color:var(--gold);line-height:1}
+.fhint{font-size:.73rem;color:var(--mut);text-align:center}
+.fknow-row{display:flex;gap:10px;justify-content:center}
+.fknow{background:rgba(0,230,118,.12);border:1.5px solid var(--green);border-radius:10px;padding:9px 20px;color:var(--green);font-weight:700;font-size:.82rem;transition:all .18s}
+.fknow:hover{background:rgba(0,230,118,.22)}
+.fnope{background:rgba(255,51,85,.1);border:1.5px solid var(--red);border-radius:10px;padding:9px 20px;color:var(--red);font-weight:700;font-size:.82rem;transition:all .18s}
+.fnope:hover{background:rgba(255,51,85,.2)}
+.fnav{display:flex;gap:11px;align-items:center}
+.fnav button{background:var(--bg3);border:1.5px solid var(--brd);border-radius:9px;padding:8px 16px;color:var(--tx2);font-size:.78rem;transition:all .18s}
+.fnav button:hover{border-color:var(--gold);color:var(--gold)}
+.fcnt{font-family:'Orbitron',sans-serif;font-size:.65rem;color:var(--mut)}
+
+/* ══════════════════════════ LEARN GROUP SCREEN ══════════════════════════ */
+#grpLearn .rg{max-width:520px;margin:0 auto}
+
+/* ══════════════════════════ GAME SCREEN ══════════════════════════ */
+.gh{background:var(--bg2);border-bottom:1px solid var(--brd);padding:8px 12px;display:flex;align-items:center;gap:8px;flex-shrink:0}
+.ghc{flex:1;min-width:0;text-align:center}
+.ghlv{font-family:'Orbitron',sans-serif;font-size:.76rem;color:var(--gold);letter-spacing:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ghtp{font-size:.6rem;color:var(--mut);margin-top:1px}
+.ghr{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.sco{background:var(--bg3);border:1.5px solid var(--brd);border-radius:18px;padding:3px 9px;font-family:'Orbitron',sans-serif;font-size:.7rem;color:var(--gold)}
+.str{background:rgba(255,146,0,.1);border:1px solid rgba(255,146,0,.3);border-radius:18px;padding:3px 8px;font-size:.7rem;color:var(--amber);display:none}
+.lvs-display{font-size:.9rem;letter-spacing:1px}
+/* timer bar */
+.tbar{height:5px;background:var(--brd);flex-shrink:0;position:relative}
+.tfill{height:100%;border-radius:0 3px 3px 0;transition:width .1s linear}
+.tfill.normal{background:linear-gradient(90deg,var(--amber),var(--gold))}
+.tfill.danger{background:linear-gradient(90deg,var(--red),var(--amber));animation:tpulse .5s infinite}
+@keyframes tpulse{0%,100%{opacity:1}50%{opacity:.6}}
+
+/* Activity card */
+.ac{background:var(--card);border:1.5px solid var(--brd);border-radius:var(--r2);padding:19px 15px;width:100%;max-width:500px;display:flex;flex-direction:column;align-items:center;gap:13px;box-shadow:0 8px 36px rgba(0,0,0,.55)}
+.abadge{display:inline-flex;align-items:center;gap:5px;background:rgba(245,196,0,.09);border:1px solid rgba(245,196,0,.2);border-radius:18px;padding:3px 12px;font-size:.64rem;color:var(--gold);letter-spacing:2px;text-transform:uppercase;font-weight:700}
+.aq{font-family:'Noto Sans Gujarati',sans-serif;font-size:clamp(.88rem,2.5vw,1.08rem);color:var(--text);text-align:center;line-height:1.6;width:100%}
+.aq small{font-size:.74rem;color:var(--tx2)}
+.actr{font-family:'Orbitron',sans-serif;font-size:.61rem;color:var(--mut);letter-spacing:1px;align-self:flex-start;padding-left:2px}
+
+/* ── QUIZ ── */
+.qg{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.qo{background:var(--bg3);border:2px solid var(--brd);border-radius:var(--r);padding:12px 6px;font-family:'Noto Sans Gujarati',sans-serif;font-size:1.4rem;color:var(--text);text-align:center;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:64px;justify-content:center;position:relative;overflow:hidden}
+.qo::before{content:'';position:absolute;inset:0;background:radial-gradient(circle,rgba(245,196,0,.14),transparent 70%);opacity:0;transition:opacity .2s}
+.qo:hover:not([disabled])::before{opacity:1}
+.qo:hover:not([disabled]){border-color:rgba(245,196,0,.45);transform:translateY(-2px)}
+.qo .qr{font-family:'Exo 2',sans-serif;font-size:.58rem;color:var(--mut);letter-spacing:1px}
+.qo.correct{background:rgba(0,230,118,.12);border-color:var(--green);color:var(--green);animation:cP .42s ease}
+.qo.wrong{background:rgba(255,51,85,.12);border-color:var(--red);color:var(--red);animation:cS .36s ease}
+.qo.reveal{background:rgba(0,230,118,.05);border-color:rgba(0,230,118,.22)}
+.qo[disabled]{cursor:not-allowed}
+@keyframes cP{0%{transform:scale(1)}45%{transform:scale(1.07)}100%{transform:scale(1)}}
+@keyframes cS{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* ── DRAW ── */
+.dc{background:#030310;border:2px solid var(--brd2);border-radius:16px;padding:17px 15px;display:flex;flex-direction:column;gap:11px}
+.dr{display:flex;gap:13px;justify-content:center}
+.db{width:52px;height:52px;border-radius:50%;background:var(--bg3);border:2px solid var(--brd);font-family:'Orbitron',sans-serif;font-size:.72rem;font-weight:800;color:var(--mut);display:flex;align-items:center;justify-content:center;transition:all .15s;position:relative;touch-action:manipulation}
+.db:hover{border-color:rgba(245,196,0,.38);box-shadow:0 0 9px rgba(245,196,0,.11)}
+.db.on{background:var(--don);border-color:var(--gold2);color:#000;box-shadow:0 0 18px var(--dglow);transform:scale(1.1)}
+.db.on::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:2px solid rgba(245,196,0,.3);animation:dR .4s ease-out forwards}
+@keyframes dR{from{transform:scale(1);opacity:1}to{transform:scale(1.55);opacity:0}}
+.db.hint-dot{animation:hPulse .6s ease-in-out 3}
+@keyframes hPulse{0%,100%{box-shadow:0 0 0 rgba(79,195,247,0)}50%{box-shadow:0 0 16px rgba(79,195,247,.6);border-color:var(--blue)}}
+.dprev{font-size:.72rem;color:var(--tx2);text-align:center;min-height:17px;transition:color .2s}
+.dprev.hv{color:var(--gold)}
+
+/* ── MATCH ── */
+.mw{width:100%;display:flex;gap:10px;justify-content:center}
+.mcol{display:flex;flex-direction:column;gap:7px;flex:1;max-width:180px}
+.mi{background:var(--bg3);border:2px solid var(--brd);border-radius:var(--r);padding:10px 6px;text-align:center;transition:all .2s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;position:relative}
+.mi:hover:not(.mm):not(.mw2){border-color:rgba(245,196,0,.32);background:rgba(245,196,0,.03)}
+.mi.ms2{border-color:var(--gold);background:rgba(245,196,0,.07);box-shadow:0 0 13px rgba(245,196,0,.17)}
+.mi.mm{border-color:var(--green);background:rgba(0,230,118,.06);cursor:default;opacity:.7}
+.mi.mm::after{content:'✓';position:absolute;top:2px;right:5px;font-size:.58rem;color:var(--green)}
+.mi.mw2{animation:cS .34s ease}
+.mlet{font-family:'Noto Sans Gujarati',sans-serif;font-size:1.5rem;color:var(--text)}
+.mrom{font-size:.56rem;color:var(--mut);letter-spacing:1px}
+
+/* ── SPELL / TAP LETTER ── */
+.sp-opts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%}
+.so{width:52px;height:52px;border-radius:10px;background:var(--bg3);border:2px solid var(--brd);font-family:'Noto Sans Gujarati',sans-serif;font-size:1.4rem;color:var(--text);display:flex;align-items:center;justify-content:center;transition:all .2s}
+.so:hover:not([disabled]){border-color:rgba(245,196,0,.4);background:rgba(245,196,0,.05);transform:scale(1.06)}
+.so[disabled]{opacity:.3;cursor:not-allowed}
+
+/* ── MEMORY GAME ── */
+.mem-grid{display:grid;gap:8px;width:100%}
+.mem-grid.cols4{grid-template-columns:repeat(4,1fr)}
+.mem-grid.cols3{grid-template-columns:repeat(3,1fr)}
+.mcard{border-radius:var(--r);background:var(--card2);border:2px solid var(--brd);min-height:68px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .22s;position:relative;overflow:hidden}
+.mcard::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(245,196,0,.06),transparent);opacity:0;transition:opacity .2s}
+.mcard:hover:not(.revealed):not(.matched)::before{opacity:1}
+.mcard .mback{font-family:'Noto Sans Gujarati',sans-serif;font-size:1.5rem;color:var(--text);display:none}
+.mcard .mfront{font-family:'Orbitron',sans-serif;font-size:.8rem;color:var(--mut);font-weight:700}
+.mcard .mbrail{display:none}
+.mcard.revealed .mfront{display:none}
+.mcard.revealed .mback{display:block}
+.mcard.revealed .mbrail{display:block}
+.mcard.revealed{border-color:var(--gold);background:rgba(245,196,0,.06)}
+.mcard.matched{border-color:var(--green);background:rgba(0,230,118,.08);cursor:default;animation:mMatch .4s ease}
+@keyframes mMatch{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+.mcard.wrong-flip{animation:mWrong .5s ease}
+@keyframes mWrong{0%{border-color:var(--brd)}30%{border-color:var(--red);background:rgba(255,51,85,.1)}100%{border-color:var(--brd);background:var(--card2)}}
+.mem-info{font-family:'Orbitron',sans-serif;font-size:.68rem;color:var(--mut);letter-spacing:1px;text-align:center}
+
+/* ── SPEED ROUND ── */
+.speed-q{font-family:'Noto Sans Gujarati',sans-serif;font-size:3.5rem;color:var(--gold);text-align:center;line-height:1;text-shadow:0 0 20px rgba(245,196,0,.3)}
+.speed-timer{font-family:'Orbitron',sans-serif;font-size:1.8rem;color:var(--text);letter-spacing:2px}
+.speed-timer.danger{color:var(--red);animation:tpulse .4s infinite}
+.speed-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%}
+.speed-opt{background:var(--bg3);border:2px solid var(--brd);border-radius:var(--r);padding:13px 7px;font-family:'Noto Sans Gujarati',sans-serif;font-size:1.4rem;color:var(--text);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:62px;justify-content:center;transition:all .15s}
+.speed-opt:hover:not([disabled]){border-color:rgba(245,196,0,.45);transform:scale(1.03)}
+.speed-opt.correct{background:rgba(0,230,118,.14);border-color:var(--green);color:var(--green)}
+.speed-opt.wrong{background:rgba(255,51,85,.14);border-color:var(--red);color:var(--red)}
+.speed-score-big{font-family:'Orbitron',sans-serif;font-size:2.4rem;color:var(--gold);font-weight:900;text-shadow:0 0 20px rgba(245,196,0,.4)}
+.speed-combo{font-size:.8rem;color:var(--amber);font-weight:700;min-height:20px;text-align:center}
+
+/* ── TRACE ACTIVITY ── */
+.trace-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+.trace-step{font-family:'Orbitron',sans-serif;font-size:.72rem;color:var(--blue);letter-spacing:1px;text-align:center}
+.trace-cell{background:#030310;border:2px solid var(--brd2);border-radius:16px;padding:17px 15px;display:flex;flex-direction:column;gap:11px}
+.trace-row{display:flex;gap:13px;justify-content:center}
+.tdb{width:52px;height:52px;border-radius:50%;background:var(--bg3);border:2px solid var(--brd);font-family:'Orbitron',sans-serif;font-size:.72rem;font-weight:800;color:var(--mut);display:flex;align-items:center;justify-content:center;transition:all .2s;position:relative;touch-action:manipulation}
+.tdb.target{border-color:var(--blue);color:var(--blue);animation:tTarget .7s ease-in-out infinite}
+@keyframes tTarget{0%,100%{box-shadow:0 0 0 rgba(79,195,247,0)}50%{box-shadow:0 0 14px rgba(79,195,247,.5)}}
+.tdb.done{background:var(--don);border-color:var(--gold2);color:#000;box-shadow:0 0 14px var(--dglow);transform:scale(1.08)}
+.tdb.wrong{background:rgba(255,51,85,.2);border-color:var(--red);animation:cS .3s ease}
+.trace-progress{font-size:.76rem;color:var(--tx2);text-align:center}
+
+/* ── FEEDBACK ── */
+.fb{width:100%;max-width:500px;border-radius:var(--r);padding:11px 14px;text-align:center;font-size:.88rem;font-weight:700;display:none;align-items:center;justify-content:center;gap:7px;flex-direction:column;animation:fbIn .22s ease}
+@keyframes fbIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.fb.show{display:flex}
+.fb.ok{background:rgba(0,230,118,.13);border:1.5px solid var(--green);color:var(--green)}
+.fb.bad{background:rgba(255,51,85,.13);border:1.5px solid var(--red);color:var(--red)}
+.fb .fbg{font-family:'Noto Sans Gujarati',sans-serif;font-size:.92rem}
+.fb .fbe{font-size:.7rem;opacity:.8}
+
+/* tools row */
+.trow{display:flex;gap:7px;align-items:center;justify-content:space-between;width:100%;max-width:500px}
+.tb2{background:var(--bg3);border:1px solid var(--brd);border-radius:8px;color:var(--tx2);padding:6px 11px;font-size:.68rem;font-weight:700;display:flex;align-items:center;gap:4px;transition:all .18s}
+.tb2:hover{color:var(--gold);border-color:rgba(245,196,0,.3)}
+.tb2[disabled]{opacity:.3;cursor:not-allowed}
+.refm{width:100%;max-width:500px;background:var(--bg2);border:1px solid var(--brd);border-radius:var(--r);padding:11px;display:none}
+.refm.open{display:block}
+.rmg{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.rmc{background:var(--card);border:1px solid var(--brd);border-radius:8px;padding:5px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;min-width:42px;transition:border-color .15s}
+.rmc:hover{border-color:rgba(245,196,0,.32)}
+.rmcc{font-family:'Noto Sans Gujarati',sans-serif;font-size:.95rem;color:var(--text)}
+.rmcell{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.rmd{width:7px;height:7px;border-radius:50%;background:var(--bg3);border:1px solid var(--brd2)}
+.rmd.on{background:var(--don);border-color:var(--gold)}
+.rmr{font-size:.49rem;color:var(--mut);letter-spacing:.4px}
+
+/* xp in game */
+.gxp{display:flex;align-items:center;gap:8px;width:100%;max-width:500px;background:var(--bg3);border:1px solid var(--brd);border-radius:10px;padding:7px 12px}
+.gxpl{font-family:'Orbitron',sans-serif;font-size:.56rem;color:var(--purple);letter-spacing:1px;white-space:nowrap}
+.gxpb{flex:1;height:6px;background:var(--brd);border-radius:3px;overflow:hidden}
+.gxpf{height:100%;background:linear-gradient(90deg,var(--purple),var(--blue));border-radius:3px;transition:width .5s}
+.gxpv{font-family:'Orbitron',sans-serif;font-size:.6rem;color:var(--blue);min-width:26px;text-align:right}
+
+/* ══════════════════════════ RESULT SCREEN ══════════════════════════ */
+#result{align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse 80% 50% at 50% 30%,rgba(245,196,0,.06),transparent)}
+.rcard{background:var(--card);border:2px solid var(--brd);border-radius:var(--r3);padding:30px 22px;max-width:420px;width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}
+.rico{font-size:3.4rem;animation:iIn .5s ease}
+@keyframes iIn{0%{transform:scale(0)}65%{transform:scale(1.14)}100%{transform:scale(1)}}
+.rtitle{font-family:'Orbitron',sans-serif;font-size:1.35rem;font-weight:900;color:var(--gold)}
+.rstars{font-size:1.9rem;letter-spacing:4px}
+.rmsg{font-family:'Noto Sans Gujarati',sans-serif;font-size:.9rem;color:var(--text);line-height:1.7;text-align:center;background:var(--bg3);border-radius:var(--r);padding:10px 13px;border:1px solid var(--brd);width:100%}
+.rstats{width:100%;background:var(--bg3);border-radius:var(--r);padding:11px 13px;border:1px solid var(--brd)}
+.rsr{display:flex;justify-content:space-between;padding:2px 0;font-size:.78rem;color:var(--tx2)}
+.rsr span:last-child{color:var(--text);font-weight:700}
+/* new badges earned */
+.new-badges{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;width:100%}
+.nb{background:rgba(245,196,0,.1);border:1px solid rgba(245,196,0,.3);border-radius:9px;padding:7px 11px;font-size:.72rem;color:var(--gold);display:flex;align-items:center;gap:5px;animation:nbPop .5s ease both}
+@keyframes nbPop{from{transform:scale(0);opacity:0}70%{transform:scale(1.1)}to{transform:scale(1);opacity:1}}
+
+/* ══════════════════════════ MASTER SCREEN ══════════════════════════ */
+#master{align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse 80% 60% at 50% 40%,rgba(245,196,0,.13),transparent)}
+.mast{background:var(--card);border:2px solid var(--goldD);border-radius:26px;padding:34px 24px;max-width:450px;width:100%;display:flex;flex-direction:column;align-items:center;gap:14px;animation:mglow 2.5s ease-in-out infinite alternate}
+@keyframes mglow{from{box-shadow:0 0 35px rgba(245,196,0,.14)}to{box-shadow:0 0 65px rgba(245,196,0,.38)}}
+.mflow{font-size:2.1rem;letter-spacing:6px;animation:mbounce .9s ease-in-out infinite alternate}
+@keyframes mbounce{from{transform:translateY(0)}to{transform:translateY(-7px)}}
+.mtitle{font-family:'Orbitron',sans-serif;font-size:clamp(1.1rem,4vw,1.65rem);font-weight:900;color:var(--gold);text-align:center;text-shadow:0 0 26px rgba(245,196,0,.5)}
+.mgu{font-family:'Noto Sans Gujarati',sans-serif;font-size:1.1rem;color:var(--text)}
+.mcert{background:var(--bg3);border:1px solid var(--brd2);border-radius:var(--r);padding:12px 15px;text-align:center;font-size:.78rem;color:var(--tx2);line-height:1.85}
+.mcert strong{color:var(--gold)}
+
+/* ══════════════════════════ CONFETTI ══════════════════════════ */
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:9998;overflow:hidden}
+.cf{position:absolute;width:8px;height:8px;border-radius:2px;animation:cfFall linear forwards}
+@keyframes cfFall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+
+/* ══════════════════════════ TOAST / ARIA ══════════════════════════ */
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--bg3);border:1px solid var(--brd);border-radius:10px;padding:9px 18px;font-size:.79rem;color:var(--text);opacity:0;pointer-events:none;transition:opacity .28s;z-index:9999;white-space:nowrap;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+#aria{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+
+/* ══════════════════════════ SOUND TOGGLE ══════════════════════════ */
+#soundBtn{position:fixed;top:10px;right:10px;z-index:100;background:var(--bg3);border:1px solid var(--brd);border-radius:8px;padding:6px 9px;font-size:.9rem;color:var(--tx2);transition:all .18s}
+#soundBtn:hover{border-color:var(--gold)}
+
+@media(min-width:580px){.qg{grid-template-columns:repeat(4,1fr)}.speed-grid{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:360px){.db,.tdb{width:44px;height:44px;font-size:.65rem}.so{width:44px;height:44px;font-size:1.2rem}}
+</style>
+</head>
+<body>
+<div id="aria" aria-live="polite" aria-atomic="true" role="status"></div>
+<div id="toast" role="alert" aria-live="assertive"></div>
+<div id="confetti" aria-hidden="true"></div>
+<button id="soundBtn" onclick="G.toggleSound()" aria-label="Toggle sound">🔊</button>
+
+<!-- ══════════════ HOME ══════════════ -->
+<main id="home" class="sc active" role="main" aria-label="Home">
+  <div class="hero">
+    <span class="hflower" aria-hidden="true">🌸</span>
+    <div class="htitle">GUJARATI BRAILLE</div>
+    <div class="htitle" style="font-size:clamp(.82rem,2.5vw,1.05rem);color:var(--amber);margin-top:2px">LEARNING APP · PRO</div>
+    <div class="hsub">ફૂલ-પાંખડી · Bharati Braille Standard</div>
+    <div class="htag">🏛 Disability Gujarat · Himanshu Sompura</div>
+  </div>
+  <div class="sb" style="padding-top:16px">
+    <div class="xp-home" id="homeXP">
+      <div class="xpl">LEVEL <span id="xpLvlNum">1</span> XP</div>
+      <div class="xp-bg"><div class="xp-fill" id="homeXpFill" style="width:0%"></div></div>
+      <div class="xp-v" id="homeXpVal">0</div>
+    </div>
+    <div class="sl">Mode · મોડ</div>
+    <div class="mode-row">
+      <button class="mc" onclick="G.openFlash()" aria-label="Flash Cards">
+        <div class="mi">📖</div><div class="mn">FLASH</div><div class="ms">Study cards</div>
+      </button>
+      <button class="mc" onclick="G.openChart()" aria-label="Browse all characters">
+        <div class="mi">🔤</div><div class="mn">CHART</div><div class="ms">Browse all 68</div>
+      </button>
+      <button class="mc" onclick="G.openSpeed()" aria-label="Speed round">
+        <div class="mi">⚡</div><div class="mn">SPEED</div><div class="ms">Rapid fire</div>
+      </button>
+    </div>
+    <div class="sl">Levels · સ્તર (70% to unlock next)</div>
+    <div class="lv-list" id="lvlList" role="list"></div>
+    <div class="sl">Badges · બેજ</div>
+    <div class="badges-row" id="badgesRow"></div>
+    <div class="credits">
+      <div class="ct">About This App</div>
+      🌸 <strong>Concept & Guidance:</strong> Himanshu Sompura — Special Educator & Accessibility Trainer<br>
+      📚 <strong>Methodology:</strong> Phool-Pandadi Gujarati Learning System<br>
+      📖 <strong>Data:</strong> Bharati Braille Standard (Official Unicode 0A81–0AEF)<br>
+      🏛 <strong>Disability Gujarat</strong>
+    </div>
+  </div>
+</main>
+
+<!-- ══════════════ CHART ══════════════ -->
+<main id="chart" class="sc" role="main" aria-label="Braille chart">
+  <div class="topbar">
+    <button class="bbk" onclick="G.goHome()" aria-label="Back">← Home</button>
+    <div style="flex:1;text-align:center;font-family:'Orbitron',sans-serif;font-size:.82rem;color:var(--gold)">BRAILLE CHART · 68 Characters</div>
+  </div>
+  <div class="fbar" id="fbar" role="group" aria-label="Category filter"></div>
+  <div style="flex:1;overflow-y:auto"><div class="rg" id="rgrid" role="list" aria-label="Characters"></div></div>
+</main>
+
+<!-- ══════════════ FLASH ══════════════ -->
+<main id="flash" class="sc" role="main" aria-label="Flash cards">
+  <div class="topbar">
+    <button class="bbk" onclick="G.goHome()" aria-label="Back">← Home</button>
+    <div style="flex:1;text-align:center;font-family:'Orbitron',sans-serif;font-size:.82rem;color:var(--gold)">FLASH CARDS</div>
+    <div class="fcnt" id="flashSetLbl"></div>
+  </div>
+  <div class="flash-wrap">
+    <div class="fcnt" id="fcnt1"></div>
+    <div class="fcard" id="fcard" onclick="G.flipFlash()" role="button" tabindex="0"
+      onkeydown="if(event.key==='Enter'||event.key===' ')G.flipFlash()" aria-label="Flash card. Press to flip.">
+      <div class="ffront" id="ffront"></div>
+      <div class="fback" id="fback"></div>
+    </div>
+    <div class="fknow-row" id="fknow" style="display:none">
+      <button class="fknow" onclick="G.flashKnow(true)" aria-label="I know this">✅ Known</button>
+      <button class="fnope" onclick="G.flashKnow(false)" aria-label="Need practice">❌ Practice</button>
+    </div>
+    <div class="fnav">
+      <button onclick="G.flashNav(-1)" aria-label="Previous">◀ Prev</button>
+      <div class="fcnt" id="fcnt2"></div>
+      <button onclick="G.flashNav(1)" aria-label="Next">Next ▶</button>
+    </div>
+    <div style="font-size:.72rem;color:var(--mut);text-align:center">
+      <span id="flashKnownCount">0</span> known · <span id="flashPracticeCount">0</span> to practice
+    </div>
+  </div>
+</main>
+
+<!-- ══════════════ GROUP LEARN ══════════════ -->
+<main id="grpLearn" class="sc" role="main" aria-label="Learn group">
+  <div class="topbar">
+    <button class="bbk" onclick="G.goHome()" aria-label="Back">← Home</button>
+    <div style="flex:1;text-align:center">
+      <div style="font-family:'Orbitron',sans-serif;font-size:.8rem;color:var(--gold)" id="glTitle"></div>
+      <div style="font-size:.62rem;color:var(--mut);margin-top:1px">Study all cards, then START QUIZ</div>
+    </div>
+  </div>
+  <div class="sb">
+    <div style="font-family:'Noto Sans Gujarati',sans-serif;font-size:.86rem;color:var(--tx2);text-align:center" id="glSub"></div>
+    <div class="rg" id="glGrid" role="list" aria-label="Characters to learn" style="max-width:520px;justify-content:center"></div>
+    <div class="br">
+      <button class="btn" onclick="G.startGroupGame()" id="btnStartGrp">START QUIZ →</button>
+      <button class="btng" onclick="G.goHome()">🏠 HOME</button>
+    </div>
+  </div>
+</main>
+
+<!-- ══════════════ GAME ══════════════ -->
+<main id="game" class="sc" role="main" aria-label="Game">
+  <div class="gh">
+    <button class="bbk" onclick="G.goHome()" aria-label="Back">← Home</button>
+    <div class="ghc">
+      <div class="ghlv" id="ghlv">Level 1</div>
+      <div class="ghtp" id="ghtp"></div>
+    </div>
+    <div class="ghr">
+      <div class="sco" aria-live="polite" id="sco">—</div>
+      <div class="str" id="strp">🔥1</div>
+      <div class="lvs-display" id="lvsd" aria-label="Lives">❤️❤️❤️</div>
+    </div>
+  </div>
+  <div class="tbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="progbar" aria-valuenow="0">
+    <div class="tfill normal" id="progfill" style="width:0%"></div>
+  </div>
+  <div class="sb" id="gsbody">
+    <div class="actr" id="actr"></div>
+    <div class="ac" id="acard" role="region" aria-label="Activity"></div>
+    <div class="fb" id="fb" role="alert" aria-live="assertive"></div>
+    <button class="btn" id="btnChk" onclick="G.check()" style="display:none" aria-label="Check answer">CHECK ✓</button>
+    <div class="gxp" id="gxprow">
+      <div class="gxpl">XP LV<span id="gxpLvl">1</span></div>
+      <div class="gxpb"><div class="gxpf" id="gxpfill" style="width:0%"></div></div>
+      <div class="gxpv" id="gxpv">0</div>
+    </div>
+    <div class="trow">
+      <button class="tb2" onclick="G.toggleRef()" id="reftoggle" aria-expanded="false">📖 Reference</button>
+      <button class="tb2" onclick="G.useHint()" id="hintbtn">💡 Hint (<span id="hcnt">3</span>)</button>
+    </div>
+    <div class="refm" id="refm" aria-label="Quick reference"></div>
+  </div>
+</main>
+
+<!-- ══════════════ SPEED ROUND ══════════════ -->
+<main id="speedScreen" class="sc" role="main" aria-label="Speed round">
+  <div class="topbar">
+    <button class="bbk" onclick="G.goHome()" aria-label="Back">← Home</button>
+    <div style="flex:1;text-align:center;font-family:'Orbitron',sans-serif;font-size:.82rem;color:var(--amber)">⚡ SPEED ROUND</div>
+    <div class="speed-timer" id="speedTimer" style="font-size:1rem">60s</div>
+  </div>
+  <div class="sb" id="speedBody"></div>
+</main>
+
+<!-- ══════════════ RESULT ══════════════ -->
+<main id="result" class="sc" role="main" aria-label="Results">
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:20px">
+    <div class="rcard">
+      <div class="rico" id="rico">🌟</div>
+      <div class="rtitle" id="rtitle">COMPLETE!</div>
+      <div class="rstars" id="rstars">☆☆☆</div>
+      <div class="rmsg" id="rmsg"></div>
+      <div class="rstats" id="rstats"></div>
+      <div class="new-badges" id="newBadges"></div>
+      <div class="br">
+        <button class="btn" id="btnNext" onclick="G.nextOrMaster()">NEXT →</button>
+        <button class="btng" onclick="G.retry()">↩ RETRY</button>
+        <button class="btng" onclick="G.goHome()">🏠 HOME</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ══════════════ MASTER ══════════════ -->
+<main id="master" class="sc" role="main" aria-label="Master certificate">
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:20px">
+    <div class="mast">
+      <div class="mflow" aria-hidden="true">🌸🏆🌸</div>
+      <div class="mtitle">GUJARATI BRAILLE MASTER!</div>
+      <div class="mgu">ગુજરાતી બ્રેઇલ માસ્ટર</div>
+      <div class="mcert">
+        Completed all levels of the<br>
+        <strong>Phool-Pandadi Braille Learning System</strong><br><br>
+        <strong>Concept:</strong> Himanshu Sompura<br>
+        <strong>Special Educator & Accessibility Trainer</strong><br>
+        <strong>Disability Gujarat</strong>
+      </div>
+      <div class="mflow" aria-hidden="true">⭐🌟⭐</div>
+      <div class="br">
+        <button class="btn" onclick="G.goHome()">🏠 HOME</button>
+        <button class="btng" onclick="G.startLevel(0)">↩ PLAY AGAIN</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+'use strict';
+/* ════════════════════════════════════
+   BRAILLE DATABASE — Bharati Braille
+   d[i]=true → dot i+1 raised (i=0..5)
+   Left col: 1,2,3 | Right col: 4,5,6
+════════════════════════════════════ */
+function mk(s){const a=[false,false,false,false,false,false];for(const c of String(s))if(c>='1'&&c<='6')a[+c-1]=true;return a}
+const DB={
+  // Vowels
+  'અ':{d:mk('1'),      r:'A',    sym:'⠁',cat:'V'},
+  'આ':{d:mk('345'),    r:'AA',   sym:'⠜',cat:'V'},
+  'ઇ':{d:mk('24'),     r:'I',    sym:'⠊',cat:'V'},
+  'ઈ':{d:mk('35'),     r:'II',   sym:'⠔',cat:'V'},
+  'ઉ':{d:mk('136'),    r:'U',    sym:'⠥',cat:'V'},
+  'ઊ':{d:mk('1256'),   r:'UU',   sym:'⠳',cat:'V'},
+  'એ':{d:mk('15'),     r:'E',    sym:'⠑',cat:'V'},
+  'ઐ':{d:mk('34'),     r:'AI',   sym:'⠌',cat:'V'},
+  'ઓ':{d:mk('135'),    r:'O',    sym:'⠕',cat:'V'},
+  'ઔ':{d:mk('246'),    r:'AU',   sym:'⠪',cat:'V'},
+  // Consonants
+  'ક':{d:mk('13'),     r:'KA',   sym:'⠅',cat:'C'},
+  'ખ':{d:mk('46'),     r:'KHA',  sym:'⠨',cat:'C'},
+  'ગ':{d:mk('1245'),   r:'GA',   sym:'⠛',cat:'C'},
+  'ઘ':{d:mk('126'),    r:'GHA',  sym:'⠣',cat:'C'},
+  'ઙ':{d:mk('346'),    r:'NGA',  sym:'⠬',cat:'C'},
+  'ચ':{d:mk('14'),     r:'CA',   sym:'⠉',cat:'C'},
+  'છ':{d:mk('16'),     r:'CHA',  sym:'⠡',cat:'C'},
+  'જ':{d:mk('245'),    r:'JA',   sym:'⠚',cat:'C'},
+  'ઝ':{d:mk('356'),    r:'JHA',  sym:'⠴',cat:'C'},
+  'ઞ':{d:mk('25'),     r:'NYA',  sym:'⠒',cat:'C'},
+  'ટ':{d:mk('23456'),  r:'TTA',  sym:'⠾',cat:'C'},
+  'ઠ':{d:mk('2456'),   r:'TTHA', sym:'⠺',cat:'C'},
+  'ડ':{d:mk('1246'),   r:'DDA',  sym:'⠫',cat:'C'},
+  'ઢ':{d:mk('123456'), r:'DDHA', sym:'⠿',cat:'C'},
+  'ણ':{d:mk('3456'),   r:'NNA',  sym:'⠼',cat:'C'},
+  'ત':{d:mk('2345'),   r:'TA',   sym:'⠞',cat:'C'},
+  'થ':{d:mk('1456'),   r:'THA',  sym:'⠹',cat:'C'},
+  'દ':{d:mk('145'),    r:'DA',   sym:'⠙',cat:'C'},
+  'ધ':{d:mk('2346'),   r:'DHA',  sym:'⠮',cat:'C'},
+  'ન':{d:mk('1345'),   r:'NA',   sym:'⠝',cat:'C'},
+  'પ':{d:mk('1234'),   r:'PA',   sym:'⠏',cat:'C'},
+  'ફ':{d:mk('124'),    r:'PHA',  sym:'⠋',cat:'C'},
+  'બ':{d:mk('12'),     r:'BA',   sym:'⠃',cat:'C'},
+  'ભ':{d:mk('45'),     r:'BHA',  sym:'⠘',cat:'C'},
+  'મ':{d:mk('134'),    r:'MA',   sym:'⠍',cat:'C'},
+  'ય':{d:mk('13456'),  r:'YA',   sym:'⠽',cat:'C'},
+  'ર':{d:mk('1235'),   r:'RA',   sym:'⠗',cat:'C'},
+  'લ':{d:mk('123'),    r:'LA',   sym:'⠇',cat:'C'},
+  'ળ':{d:mk('456'),    r:'LLA',  sym:'⠸',cat:'C'},
+  'વ':{d:mk('1236'),   r:'VA',   sym:'⠧',cat:'C'},
+  'શ':{d:mk('146'),    r:'SHA',  sym:'⠩',cat:'C'},
+  'ષ':{d:mk('12346'),  r:'SSA',  sym:'⠯',cat:'C'},
+  'સ':{d:mk('234'),    r:'SA',   sym:'⠎',cat:'C'},
+  'હ':{d:mk('125'),    r:'HA',   sym:'⠓',cat:'C'},
+  // Special
+  'ક્ષ':{d:mk('12345'),r:'KSA',  sym:'⠟',cat:'S'},
+  'જ્ઞ':{d:mk('156'),  r:'GYA',  sym:'⠱',cat:'S'},
+  // Matras
+  'ા':{d:mk('345'),    r:'aa-matra',sym:'⠜',cat:'M'},
+  'િ':{d:mk('24'),     r:'i-matra', sym:'⠊',cat:'M'},
+  'ી':{d:mk('35'),     r:'ii-matra',sym:'⠔',cat:'M'},
+  'ુ':{d:mk('136'),    r:'u-matra', sym:'⠥',cat:'M'},
+  'ૂ':{d:mk('1256'),   r:'uu-matra',sym:'⠳',cat:'M'},
+  'ે':{d:mk('15'),     r:'e-matra', sym:'⠑',cat:'M'},
+  'ૈ':{d:mk('34'),     r:'ai-matra',sym:'⠌',cat:'M'},
+  'ો':{d:mk('135'),    r:'o-matra', sym:'⠕',cat:'M'},
+  'ૌ':{d:mk('246'),    r:'au-matra',sym:'⠪',cat:'M'},
+  'ં':{d:mk('56'),     r:'Anusvara',sym:'⠰',cat:'M'},
+  'ઃ':{d:mk('6'),      r:'Visarga', sym:'⠠',cat:'M'},
+  '્':{d:mk('4'),      r:'Virama',  sym:'⠈',cat:'M'},
+  // Digits
+  '૦':{d:mk('245'),    r:'Zero',    sym:'⠚',cat:'D'},
+  '૧':{d:mk('1'),      r:'One',     sym:'⠁',cat:'D'},
+  '૨':{d:mk('12'),     r:'Two',     sym:'⠃',cat:'D'},
+  '૩':{d:mk('14'),     r:'Three',   sym:'⠉',cat:'D'},
+  '૪':{d:mk('145'),    r:'Four',    sym:'⠙',cat:'D'},
+  '૫':{d:mk('15'),     r:'Five',    sym:'⠑',cat:'D'},
+  '૬':{d:mk('124'),    r:'Six',     sym:'⠋',cat:'D'},
+  '૭':{d:mk('1245'),   r:'Seven',   sym:'⠛',cat:'D'},
+  '૮':{d:mk('125'),    r:'Eight',   sym:'⠓',cat:'D'},
+  '૯':{d:mk('24'),     r:'Nine',    sym:'⠊',cat:'D'},
+};
+const ALL_CHARS=Object.keys(DB);
+
+/* ════════════════════════════════════
+   LEVELS — Phool-Pandadi
+════════════════════════════════════ */
+const LEVELS=[
+  {id:0,name:'Level 1 – Group A',gu:'સ્તર ૧ – જૂથ અ',
+   chars:['મ','ર','ન','જ','વ'],acts:['quiz','draw','match','identify','trace'],n:10},
+  {id:1,name:'Level 2 – Group B',gu:'સ્તર ૨ – જૂથ બ',
+   chars:['સ','દ','બ','અ','ક'],acts:['quiz','draw','match','spell','memory'],n:10},
+  {id:2,name:'Level 3 – Group C',gu:'સ્તર ૩ – જૂથ ક',
+   chars:['લ','ત','ચ','ટ','પ'],acts:['quiz','draw','match','identify','trace'],n:10},
+  {id:3,name:'Level 4 – Group D',gu:'સ્તર ૪ – જૂથ ડ',
+   chars:['ગ','હ','થ','ડ','ઘ'],acts:['quiz','draw','match','spell','memory'],n:10},
+  {id:4,name:'Level 5 – Group E',gu:'સ્તર ૫ – જૂથ ઇ',
+   chars:['ખ','છ','ઠ','ફ','ધ','ભ','ષ','ળ','જ્ઞ','ક્ષ'],acts:['quiz','draw','match','identify'],n:12},
+  {id:5,name:'Level 6 – All Vowels',gu:'સ્તર ૬ – સ્વર',
+   chars:['અ','આ','ઇ','ઈ','ઉ','ઊ','એ','ઐ','ઓ','ઔ'],acts:['quiz','draw','match','identify','spell','trace'],n:12},
+  {id:6,name:'Level 7 – Vowel Signs',gu:'સ્તર ૭ – માત્રા',
+   chars:['ા','િ','ી','ુ','ૂ','ે','ૈ','ો','ૌ','ં','ઃ','્'],acts:['quiz','draw','identify'],n:12},
+  {id:7,name:'Level 8 – Review A+B+C',gu:'સ્તર ૮ – સમીક્ષા',
+   chars:['મ','ર','ન','જ','વ','સ','દ','બ','અ','ક','લ','ત','ચ','ટ','પ'],acts:['quiz','draw','match','memory'],n:15},
+  {id:8,name:'Level 9 – Review D+E',gu:'સ્તર ૯ – સમીક્ષા',
+   chars:['ગ','હ','થ','ડ','ઘ','ખ','છ','ઠ','ફ','ધ','ભ','ષ','ળ','જ્ઞ','ક્ષ'],acts:['quiz','draw','match','identify'],n:15},
+  {id:9,name:'Level 10 – Full Mastery',gu:'સ્તર ૧૦ – સંપૂર્ણ',
+   chars:ALL_CHARS.filter(k=>DB[k].cat==='C'),acts:['quiz','draw','match','identify','spell','trace','memory'],n:20},
+];
+
+/* ════════════════════════════════════
+   BADGES
+════════════════════════════════════ */
+const BADGES=[
+  {id:'first_correct',icon:'🌱',name:'First Correct',desc:'Answer 1 correctly'},
+  {id:'streak5',icon:'🔥',name:'On Fire',desc:'5 correct in a row'},
+  {id:'streak10',icon:'⚡',name:'Lightning',desc:'10 correct in a row'},
+  {id:'level1',icon:'🌸',name:'Beginner',desc:'Complete Level 1'},
+  {id:'level5',icon:'🌺',name:'Learner',desc:'Complete Level 5'},
+  {id:'level10',icon:'🏆',name:'Master',desc:'Complete all levels'},
+  {id:'perfect',icon:'💎',name:'Perfect',desc:'100% on any level'},
+  {id:'mastered20',icon:'🧠',name:'Memory',desc:'Master 20 characters'},
+  {id:'mastered50',icon:'📚',name:'Scholar',desc:'Master 50 characters'},
+  {id:'speed50',icon:'⚡',name:'Speed Demon',desc:'Score 50+ in Speed round'},
+  {id:'memory_full',icon:'🃏',name:'Card Shark',desc:'Complete Memory game'},
+  {id:'xp500',icon:'⭐',name:'XP Star',desc:'Earn 500 XP'},
+];
+
+/* ════════════════════════════════════
+   AUDIO
+════════════════════════════════════ */
+const SFX=(()=>{
+  let ctx=null,muted=false;
+  const ac=()=>{if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();return ctx};
+  const t=(f,d,type='sine',v=.14,delay=0)=>{if(muted)return;try{const c=ac(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.type=type;o.frequency.setValueAtTime(f,c.currentTime+delay);g.gain.setValueAtTime(0,c.currentTime+delay);g.gain.linearRampToValueAtTime(v,c.currentTime+delay+.012);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+delay+d);o.start(c.currentTime+delay);o.stop(c.currentTime+delay+d+.05)}catch(e){}};
+  return{
+    dot:()=>t(880,.065,'triangle',.065),
+    click:()=>t(440,.05,'triangle',.05),
+    correct:()=>{t(523,.09);t(659,.09,undefined,undefined,.1);t(784,.18,undefined,undefined,.2)},
+    wrong:()=>t(180,.26,'sawtooth',.09),
+    levelUp:()=>{[523,659,784,1047,1319].forEach((f,i)=>t(f,.16,'sine',.13,i*.09))},
+    streak:()=>{t(880,.06);t(1100,.07,undefined,undefined,.08)},
+    flip:()=>t(660,.11,'sine',.07),
+    hint:()=>t(600,.12,'sine',.08),
+    xp:()=>t(1200,.09,'triangle',.055),
+    memory:()=>t(770,.13,'triangle',.09),
+    match:()=>{t(660,.1);t(880,.1,undefined,undefined,.12)},
+    tick:()=>t(1400,.04,'square',.04),
+    timeUp:()=>{t(220,.5,'sawtooth',.12)},
+    badge:()=>{[880,1100,1320].forEach((f,i)=>t(f,.15,'sine',.12,i*.08))},
+    toggle:()=>{muted=!muted;return muted},
+    isMuted:()=>muted,
+  };
+})();
+
+/* ════════════════════════════════════
+   UTILS
+════════════════════════════════════ */
+const $=id=>document.getElementById(id);
+const ann=m=>{const e=$('aria');e.textContent='';requestAnimationFrame(()=>e.textContent=m)};
+const toast=(m,d=2200)=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),d)};
+const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=0|Math.random()*(i+1);[b[i],b[j]]=[b[j],b[i]];}return b};
+const pick=(a,n)=>shuffle(a).slice(0,n);
+const ds=d=>d.map((v,i)=>v?i+1:'').filter(Boolean).join('-')||'none';
+
+function bCell(dots,sz=''){
+  const pairs=[[0,3],[1,4],[2,5]];
+  const rows=pairs.map(([a,b])=>`<div class="brow"><div class="bd${dots[a]?' on':''}"></div><div class="bd${dots[b]?' on':''}"></div></div>`).join('');
+  return `<div class="bc${sz?' '+sz:''}" role="img" aria-label="Braille dots ${ds(dots)}">${rows}</div>`;
+}
+function rmChip(ch){
+  const info=DB[ch];if(!info)return'';
+  const pairs=[[0,3],[1,4],[2,5]];
+  const grid=pairs.map(([a,b])=>`<div class="rmd${info.d[a]?' on':''}"></div><div class="rmd${info.d[b]?' on':''}"></div>`).join('');
+  return `<div class="rmc" tabindex="0" role="img" aria-label="${ch} ${info.r} dots ${ds(info.d)}" onclick="SFX.dot();ann('${ch}: ${info.r}, dots ${ds(info.d)}')" title="${ch} — ${info.r}"><div class="rmcc">${ch}</div><div class="rmcell">${grid}</div><div class="rmr">${info.r}</div></div>`;
+}
+function confetti(){
+  const box=$('confetti');box.innerHTML='';
+  const colors=['#f5c400','#ff9200','#00e676','#4fc3f7','#ce93d8','#ff3355'];
+  for(let i=0;i<60;i++){
+    const el=document.createElement('div');
+    el.className='cf';
+    el.style.cssText=`left:${Math.random()*100}%;background:${colors[0|Math.random()*colors.length]};animation-duration:${1.5+Math.random()*2}s;animation-delay:${Math.random()*.8}s;transform:rotate(${Math.random()*360}deg)`;
+    box.appendChild(el);
+  }
+  setTimeout(()=>box.innerHTML='',4000);
+}
+
+/* ════════════════════════════════════
+   GAME CONTROLLER
+════════════════════════════════════ */
+const G=(()=>{
+  // Persistent
+  const S={
+    unlocked:[0], stars:{}, scores:{},
+    mastered:new Set(), earned:new Set(),
+    xp:0, totalStreak:0, soundOn:true,
+  };
+
+  // Session
+  let cur={
+    lvIdx:0,
+    qs:[], qi:0,
+    correct:0, wrong:0,
+    hintsLeft:3, hintsUsed:0,
+    streak:0, bestStreak:0,
+    lives:3,
+    drawDots:[false,false,false,false,false,false],
+    matchPairs:[], matchRight:[], matchSel:null, matchDone:0,
+    memCards:[], memFlipped:[], memMatched:0, memMoves:0, memLock:false,
+    traceOrder:[], traceDone:0,
+    spd:{on:false,score:0,combo:0,timeLeft:60,timer:null,qi:0,qs:[]},
+    flashIdx:0, flashDeck:[], flashKnown:new Set(), flashPractice:new Set(),
+    awaitNext:false,
+    newBadgesThisRound:[],
+  };
+
+  function show(id){document.querySelectorAll('.sc').forEach(s=>{s.classList.remove('active');s.setAttribute('aria-hidden','true')});const el=$(id);el.classList.add('active');el.removeAttribute('aria-hidden')}
+  function goHome(){SFX.click();show('home');renderHome()}
+
+  /* ══════ HOME ══════ */
+  function renderHome(){
+    const list=$('lvlList');list.innerHTML='';
+    LEVELS.forEach((lv,i)=>{
+      const unl=S.unlocked.includes(i),stars=S.stars[i]||0,pct=S.scores[i]||0;
+      const btn=document.createElement('button');
+      btn.className=`lvc${stars?' done':''}`;btn.disabled=!unl;
+      btn.setAttribute('role','listitem');
+      btn.setAttribute('aria-label',`${lv.name}. ${unl?(stars?stars+' stars '+pct+'%':'Unlocked'):'Locked. Need 70% on previous level'}.`);
+      btn.innerHTML=`<div class="lvn">${i+1}</div><div class="lvi"><div class="lvt">${lv.name}</div><div class="lvg">${lv.gu}</div></div><div class="lvr">${unl?`<div class="lvs">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>${pct?'<div class="lvp">'+pct+'%</div>':''}`:'<div style="font-size:1.2rem">🔒</div>'}</div>`;
+      btn.onclick=()=>startLevel(i);list.appendChild(btn);
+    });
+    // XP
+    const xpLvl=Math.max(1,Math.floor(S.xp/100)+1),xpPct=(S.xp%100);
+    $('homeXpFill').style.width=xpPct+'%';$('homeXpVal').textContent=S.xp;$('xpLvlNum').textContent=xpLvl;
+    // Badges
+    const br=$('badgesRow');br.innerHTML='';
+    BADGES.forEach(b=>{
+      const e=S.earned.has(b.id);
+      const d=document.createElement('div');
+      d.className='badge-chip'+(e?' earned':'');
+      d.innerHTML=`<span class="bi">${b.icon}</span>${b.name}`;
+      d.title=b.desc+(e?' ✓':'');
+      br.appendChild(d);
+    });
+  }
+
+  /* ══════ CHART ══════ */
+  function openChart(){
+    SFX.click();
+    const cats=[{k:'ALL',l:'All'},{k:'V',l:'Vowels·સ્વર'},{k:'C',l:'Consonants·વ્યંજન'},{k:'M',l:'Matras·માત્રા'},{k:'D',l:'Digits·અંક'},{k:'S',l:'Special'}];
+    $('fbar').innerHTML=cats.map(c=>`<button class="fchip${c.k==='ALL'?' act':''}" onclick="G.filterChart('${c.k}',this)">${c.l}</button>`).join('');
+    renderChart('ALL');show('chart');
+  }
+  function filterChart(cat,btn){SFX.click();document.querySelectorAll('.fchip').forEach(c=>c.classList.remove('act'));btn.classList.add('act');renderChart(cat)}
+  function renderChart(cat){
+    const keys=ALL_CHARS.filter(k=>cat==='ALL'||DB[k].cat===cat);
+    $('rgrid').innerHTML=keys.map((ch,i)=>{
+      const info=DB[ch];
+      return `<div class="rc${S.mastered.has(ch)?' mst':''}" style="animation-delay:${i*.025}s" role="listitem" tabindex="0" onclick="SFX.dot();ann('${ch}: ${info.r}, dots ${ds(info.d)}')" onkeydown="if(event.key==='Enter')SFX.dot()" aria-label="${ch} ${info.r} dots ${ds(info.d)}${S.mastered.has(ch)?' mastered':''}">
+        ${bCell(info.d,'sm')}<div class="rcc">${ch}</div><div class="rcr">${info.r}</div><div class="rcd">${ds(info.d)}</div><div class="rcs">${info.sym}</div>
+      </div>`;
+    }).join('');
+  }
+
+  /* ══════ FLASH CARDS ══════ */
+  function openFlash(){
+    SFX.click();
+    cur.flashDeck=shuffle(ALL_CHARS.filter(k=>DB[k].cat==='C'||DB[k].cat==='V'));
+    cur.flashIdx=0;cur.flashKnown=new Set();cur.flashPractice=new Set();
+    $('flashSetLbl').textContent='Consonants + Vowels';
+    show('flash');renderFlash();
+  }
+  function renderFlash(){
+    const ch=cur.flashDeck[cur.flashIdx],info=DB[ch];
+    const idx=cur.flashIdx,total=cur.flashDeck.length;
+    $('fcnt1').textContent=`${idx+1} / ${total}`;$('fcnt2').textContent=`${idx+1} / ${total}`;
+    const card=$('fcard');card.classList.remove('flipped');
+    $('ffront').innerHTML=`<div class="fch">${ch}</div><div style="font-size:.83rem;color:var(--tx2)">${info.r}</div><div class="fhint">Tap → Braille pattern</div>`;
+    $('fback').innerHTML=`${bCell(info.d,'lg')}<div style="font-family:'Orbitron',sans-serif;font-size:.78rem;color:var(--gold)">Dots: ${ds(info.d)}</div><div style="font-size:1.7rem;color:var(--tx2)">${info.sym}</div><div class="fch" style="font-size:2.3rem">${ch}</div>`;
+    $('fknow').style.display='none';
+    $('flashKnownCount').textContent=cur.flashKnown.size;
+    $('flashPracticeCount').textContent=cur.flashPractice.size;
+    ann(`Flash card ${idx+1}: ${ch}, ${info.r}`);
+  }
+  function flipFlash(){SFX.flip();$('fcard').classList.toggle('flipped');const fl=$('fcard').classList.contains('flipped');$('fknow').style.display=fl?'flex':'none';if(fl){const ch=cur.flashDeck[cur.flashIdx];ann(`Braille for ${ch}: dots ${ds(DB[ch].d)}`)}}
+  function flashKnow(know){SFX.click();const ch=cur.flashDeck[cur.flashIdx];if(know){cur.flashKnown.add(ch);S.mastered.add(ch)}else cur.flashPractice.add(ch);flashNav(1);checkBadge('mastered20');checkBadge('mastered50')}
+  function flashNav(dir){SFX.click();cur.flashIdx=((cur.flashIdx+dir)+cur.flashDeck.length)%cur.flashDeck.length;$('fcard').classList.remove('flipped');$('fknow').style.display='none';renderFlash()}
+
+  /* ══════ SPEED ROUND (standalone) ══════ */
+  function openSpeed(){
+    SFX.click();
+    cur.spd={on:true,score:0,combo:0,timeLeft:60,timer:null,qi:0,qs:shuffle(ALL_CHARS.filter(k=>DB[k].cat==='C'))};
+    show('speedScreen');startSpeedRound();
+  }
+  function startSpeedRound(){
+    renderSpeedQ();
+    cur.spd.timer=setInterval(()=>{
+      cur.spd.timeLeft--;
+      const el=$('speedTimer');
+      if(el){el.textContent=cur.spd.timeLeft+'s';el.className='speed-timer'+(cur.spd.timeLeft<=10?' danger':'')}
+      if(cur.spd.timeLeft<=0){clearInterval(cur.spd.timer);endSpeedRound()}
+    },1000);
+  }
+  function renderSpeedQ(){
+    const qs=cur.spd.qs,idx=cur.spd.qi%qs.length,ch=qs[idx];
+    const info=DB[ch];
+    const wrongs=pick(ALL_CHARS.filter(k=>k!==ch&&DB[k].cat===info.cat).concat(ALL_CHARS.filter(k=>k!==ch)),3);
+    const opts=shuffle([ch,...wrongs]);
+    $('speedBody').innerHTML=`
+      <div style="font-family:'Orbitron',sans-serif;font-size:.68rem;color:var(--amber);letter-spacing:2px">⚡ SPEED ROUND — Score: <span style="color:var(--gold)">${cur.spd.score}</span></div>
+      <div class="speed-q">${bCell(info.d,'lg')}</div>
+      <div class="speed-combo" id="speedCombo">${cur.spd.combo>1?'🔥 Combo x'+cur.spd.combo:''}</div>
+      <div class="speed-grid" role="group">
+        ${opts.map((o,i)=>{const oi=DB[o];return`<button class="speed-opt" onclick="G.onSpeed('${o}','${ch}',this)" aria-label="${o}${oi?' '+oi.r:''}" data-v="${o}"><span style="font-family:'Noto Sans Gujarati',sans-serif">${o}</span>${oi?`<span style="font-size:.58rem;color:var(--mut)">${oi.r}</span>`:''}</button>`}).join('')}
+      </div>`;
+  }
+  function onSpeed(sel,correct,btn){
+    const ok=sel===correct;
+    document.querySelectorAll('.speed-opt').forEach(b=>{b.disabled=true;if(b.dataset.v===correct)b.classList.add('correct');else if(b===btn&&!ok)b.classList.add('wrong')});
+    if(ok){SFX.correct();cur.spd.score+=10+(cur.spd.combo>=2?5:0);cur.spd.combo++}else{SFX.wrong();cur.spd.combo=0}
+    cur.spd.qi++;
+    if(cur.spd.score>=50)checkBadge('speed50');
+    setTimeout(()=>{if(cur.spd.on)renderSpeedQ()},600);
+  }
+  function endSpeedRound(){
+    cur.spd.on=false;
+    SFX.timeUp();
+    $('speedBody').innerHTML=`
+      <div style="font-family:'Orbitron',sans-serif;font-size:.82rem;color:var(--gold);letter-spacing:2px">TIME UP!</div>
+      <div class="speed-score-big">${cur.spd.score}</div>
+      <div style="color:var(--tx2);font-size:.85rem">Score in 60 seconds</div>
+      ${cur.spd.score>=50?'<div style="color:var(--amber);font-size:.9rem">⚡ Speed Demon Badge!</div>':''}
+      <div class="br" style="margin-top:8px">
+        <button class="btn" onclick="G.openSpeed()">↩ PLAY AGAIN</button>
+        <button class="btng" onclick="G.goHome()">🏠 HOME</button>
+      </div>`;
+    if(cur.spd.score>=50){S.earned.add('speed50');renderHome()}
+  }
+
+  /* ══════ START LEVEL ══════ */
+  function startLevel(lvIdx){
+    SFX.click();
+    cur.lvIdx=lvIdx;cur.correct=0;cur.wrong=0;cur.hintsLeft=3;cur.hintsUsed=0;
+    cur.streak=0;cur.bestStreak=0;cur.lives=3;cur.newBadgesThisRound=[];
+    const lv=LEVELS[lvIdx];
+    showGroupLearn(lv.chars);
+  }
+
+  /* ══════ GROUP LEARN ══════ */
+  function showGroupLearn(chars){
+    const lv=LEVELS[cur.lvIdx];
+    $('glTitle').textContent=lv.name;$('glSub').textContent=`${chars.length} characters — tap each card to hear it`;
+    $('glGrid').innerHTML=chars.map((ch,i)=>{
+      const info=DB[ch];if(!info)return'';
+      return `<div class="rc" style="animation-delay:${i*.04}s" role="listitem" tabindex="0"
+        onclick="SFX.dot();ann('${ch}: ${info.r}, dots ${ds(info.d)}')"
+        onkeydown="if(event.key==='Enter')SFX.dot()"
+        aria-label="${ch} ${info.r} dots ${ds(info.d)}">
+        ${bCell(info.d,'sm')}<div class="rcc">${ch}</div><div class="rcr">${info.r}</div><div class="rcd">${ds(info.d)}</div>
+      </div>`;
+    }).join('');
+    show('grpLearn');ann(`Learn ${lv.name}: ${chars.join(', ')}. Study, then press Start Quiz.`);
+  }
+
+  function startGroupGame(){
+    SFX.click();
+    const lv=LEVELS[cur.lvIdx];
+    cur.qs=buildQs(lv.chars,lv.acts,lv.n);
+    cur.qi=0;
+    showGame();
+  }
+
+  function buildQs(chars,acts,n){
+    const qs=[];
+    // Ensure variety: each char gets quiz + draw at minimum
+    chars.forEach((ch,i)=>{
+      qs.push({ch,type:'quiz'});
+      qs.push({ch,type:'draw'});
+    });
+    // Fill with other acts
+    const extraActs=acts.filter(a=>a!=='quiz'&&a!=='draw');
+    while(qs.length<n*1.5){
+      const ch=chars[0|Math.random()*chars.length];
+      const type=extraActs[0|Math.random()*extraActs.length]||'quiz';
+      if(type==='memory'||type==='trace') qs.push({ch,type,chars});
+      else qs.push({ch,type});
+    }
+    // Insert memory block once
+    if(acts.includes('memory')) qs.splice(0|Math.random()*qs.length,0,{ch:chars[0],type:'memory',chars,isBlock:true});
+    return shuffle(qs).slice(0,n);
+  }
+
+  function showGame(){
+    const lv=LEVELS[cur.lvIdx];
+    $('ghlv').textContent=lv.name;$('hcnt').textContent=cur.hintsLeft;
+    $('hintbtn').disabled=false;
+    buildRefMini(LEVELS[cur.lvIdx].chars);
+    show('game');renderQ();
+  }
+
+  /* ══════ RENDER QUESTION ══════ */
+  function renderQ(){
+    const q=cur.qs[cur.qi];
+    if(!q){endLevel();return}
+    cur.awaitNext=false;
+    cur.drawDots=[false,false,false,false,false,false];
+    hideFB();$('btnChk').style.display='none';
+    $('actr').textContent=`Q ${cur.qi+1} / ${cur.qs.length}`;
+    updTop();
+    const pct=Math.round(cur.qi/cur.qs.length*100);
+    $('progfill').style.width=pct+'%';$('progbar').setAttribute('aria-valuenow',pct);
+
+    if(q.type==='quiz')          renderQuiz(q);
+    else if(q.type==='draw')     renderDraw(q);
+    else if(q.type==='match')    renderMatch(q);
+    else if(q.type==='identify') renderIdentify(q);
+    else if(q.type==='spell')    renderSpell(q);
+    else if(q.type==='memory')   renderMemory(q);
+    else if(q.type==='trace')    renderTrace(q);
+    else renderQuiz(q);
+  }
+
+  /* ── ACTIVITY 1: QUIZ ── */
+  function renderQuiz(q){
+    const ch=q.ch,info=DB[ch];
+    const pool=ALL_CHARS.filter(k=>k!==ch&&DB[k].cat===info.cat);
+    const wrongs=pick(pool.length>=3?pool:ALL_CHARS.filter(k=>k!==ch),3);
+    const opts=shuffle([ch,...wrongs]);
+    $('ghtp').textContent='Quiz · Which letter? · 🎯';
+    $('acard').innerHTML=`
+      <div class="abadge">🎯 QUIZ</div>
+      <div class="aq">આ બ્રેઇલ સેલ = કયો અક્ષર?<br><small>Which letter is this Braille cell?</small></div>
+      ${bCell(info.d,'lg')}
+      <div class="qg" role="group" aria-label="4 options">
+        ${opts.map((o,i)=>{const oi=DB[o];return`<button class="qo" onclick="G.onQuiz('${o}','${ch}',this)" data-v="${o}" aria-label="Option ${i+1}: ${o}${oi?' '+oi.r:''}"><span>${o}</span>${oi?`<span class="qr">${oi.r}</span>`:''}</button>`}).join('')}
+      </div>`;
+    ann(`Quiz: What is this Braille? Raised dots: ${ds(info.d)}`);
+  }
+  function onQuiz(sel,correct,btn){
+    if(cur.awaitNext)return;cur.awaitNext=true;SFX.click();
+    const ok=sel===correct;ok?markOk():markWrong();
+    document.querySelectorAll('.qo').forEach(b=>{b.disabled=true;if(b.dataset.v===correct)b.classList.add('correct');else if(b===btn&&!ok)b.classList.add('wrong')});
+    showFB(ok,correct);ann(ok?`Correct! ${correct} — ${DB[correct].r}`:`Wrong. Answer: ${correct}`);
+    setTimeout(nextQ,1700);
+  }
+
+  /* ── ACTIVITY 2: DRAW (BOOLEAN-FIXED) ── */
+  function renderDraw(q){
+    const ch=q.ch,info=DB[ch];
+    cur.drawDots=[false,false,false,false,false,false];
+    $('ghtp').textContent='Draw · Tap Dots · ✏️';
+    $('acard').innerHTML=`
+      <div class="abadge">✏️ DRAW BRAILLE</div>
+      <div class="aq"><span style="font-family:'Noto Sans Gujarati',sans-serif;font-size:2.5rem;color:var(--gold);line-height:1">${ch}</span><br><span style="font-size:.83rem;color:var(--tx2)">${info.r}</span><br><small>Tap dots to form the correct Braille pattern</small></div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px;width:100%" role="group" aria-label="Draw Braille for ${ch}">
+        <div style="font-size:.68rem;color:var(--mut);text-align:center">Left: dots 1,2,3 (top→bottom) · Right: dots 4,5,6</div>
+        <div class="dc">
+          <div class="dr">${dBtn(0,'Dot 1 top-left')}${dBtn(3,'Dot 4 top-right')}</div>
+          <div class="dr">${dBtn(1,'Dot 2 mid-left')}${dBtn(4,'Dot 5 mid-right')}</div>
+          <div class="dr">${dBtn(2,'Dot 3 bot-left')}${dBtn(5,'Dot 6 bot-right')}</div>
+        </div>
+        <div class="dprev" id="dprev">No dots selected</div>
+      </div>`;
+    $('btnChk').style.display='block';$('btnChk').disabled=false;
+    ann(`Draw: Tap dots for ${ch} (${info.r}). Correct: ${ds(info.d)}`);
+  }
+  function dBtn(i,lbl){return`<button class="db" id="db${i}" onclick="G.tDot(${i})" aria-label="${lbl}" aria-pressed="false">${i+1}</button>`}
+  function tDot(i){
+    if(cur.awaitNext)return;SFX.dot();
+    cur.drawDots[i]=!cur.drawDots[i];   // ✅ boolean toggle — no type mismatch
+    const b=$('db'+i);b.classList.toggle('on',cur.drawDots[i]);b.setAttribute('aria-pressed',cur.drawDots[i]?'true':'false');
+    const active=cur.drawDots.map((v,j)=>v?j+1:'').filter(Boolean);
+    const p=$('dprev');if(p){p.textContent=active.length?`Selected: ${active.join(', ')}`:'No dots selected';p.className='dprev'+(active.length?' hv':'')}
+    ann(`Dot ${i+1} ${cur.drawDots[i]?'raised':'lowered'}`);
+  }
+  function check(){
+    if(cur.awaitNext)return;
+    const q=cur.qs[cur.qi];
+    if(q.type==='draw'){
+      cur.awaitNext=true;SFX.click();
+      const info=DB[q.ch];
+      // ✅ Both boolean arrays — direct === comparison
+      const ok=info.d.every((v,i)=>v===cur.drawDots[i]);
+      ok?markOk():markWrong();
+      for(let i=0;i<6;i++){const b=$('db'+i);if(b){b.classList.toggle('on',info.d[i]);b.disabled=true;b.setAttribute('aria-pressed',info.d[i]?'true':'false')}}
+      const dstr=ds(info.d);
+      showFB(ok,q.ch,`Correct dots: ${dstr}`);
+      ann(ok?`Correct! Dots: ${dstr}`:`Wrong. Correct dots for ${q.ch}: ${dstr}`);
+      setTimeout(nextQ,2000);
+    } else if(q.type==='trace'){
+      checkTrace(q);
+    }
+  }
+
+  /* ── ACTIVITY 3: MATCH ── */
+  function renderMatch(q){
+    const pool=(LEVELS[cur.lvIdx].chars||ALL_CHARS).filter(c=>DB[c]);
+    const chars=q.chars||pick(pool,Math.min(4,pool.length));
+    cur.matchPairs=chars.map(c=>({ch:c,matched:false}));
+    cur.matchRight=shuffle([...chars]);
+    cur.matchSel=null;cur.matchDone=0;
+    $('ghtp').textContent='Match · Connect pairs · 🔗';
+    $('acard').innerHTML=`
+      <div class="abadge">🔗 MATCH</div>
+      <div class="aq">અક્ષર → બ્રેઇલ જોડો<br><small>Match each letter to its Braille cell</small></div>
+      <div class="mw" role="group">
+        <div class="mcol" id="mL">${chars.map((ch,i)=>{const oi=DB[ch];return`<div class="mi" id="mL${i}" tabindex="0" role="button" onclick="G.mL(${i})" onkeydown="if(event.key==='Enter')G.mL(${i})" aria-label="Letter: ${ch}${oi?' '+oi.r:''}" data-ch="${ch}"><div class="mlet">${ch}</div>${oi?`<div class="mrom">${oi.r}</div>`:''}</div>`}).join('')}</div>
+        <div class="mcol" id="mR">${cur.matchRight.map((ch,i)=>{const oi=DB[ch];return`<div class="mi" id="mR${i}" tabindex="0" role="button" onclick="G.mR(${i})" onkeydown="if(event.key==='Enter')G.mR(${i})" aria-label="Braille: ${oi?oi.sym:''} dots ${oi?ds(oi.d):''}" data-ch="${ch}">${oi?bCell(oi.d,'sm'):''}</div>`}).join('')}</div>
+      </div>`;
+    ann('Match: Select a letter then its Braille cell');
+  }
+  function mL(i){
+    if(cur.awaitNext)return;const el=$('mL'+i);if(el.classList.contains('mm'))return;
+    SFX.click();cur.matchSel={s:'L',i};
+    document.querySelectorAll('#mL .mi').forEach((e,j)=>e.classList.toggle('ms2',j===i&&!e.classList.contains('mm')));
+    ann(`Letter: ${cur.matchPairs[i].ch}`);
+  }
+  function mR(i){
+    if(cur.awaitNext)return;const el=$('mR'+i);if(el.classList.contains('mm'))return;
+    SFX.click();
+    if(!cur.matchSel||cur.matchSel.s!=='L'){
+      document.querySelectorAll('#mR .mi').forEach((e,j)=>e.classList.toggle('ms2',j===i&&!e.classList.contains('mm')));
+      cur.matchSel={s:'R',i};ann('Braille selected, now tap letter');return;
+    }
+    const lCh=cur.matchPairs[cur.matchSel.i].ch,rCh=cur.matchRight[i];
+    if(lCh===rCh){
+      SFX.match();$('mL'+cur.matchSel.i).classList.add('mm');$('mR'+i).classList.add('mm');
+      cur.matchPairs[cur.matchSel.i].matched=true;cur.matchDone++;ann(`Correct: ${lCh}`);
+      if(cur.matchDone===cur.matchPairs.length){markOk();cur.awaitNext=true;showFB(true,'');setTimeout(nextQ,1300)}
+    } else {
+      SFX.wrong();$('mR'+i).classList.add('mw2');setTimeout(()=>$('mR'+i).classList.remove('mw2'),400);ann('Wrong. Try again.');
+    }
+    cur.matchSel=null;document.querySelectorAll('.mi:not(.mm)').forEach(e=>e.classList.remove('ms2'));
+  }
+
+  /* ── ACTIVITY 4: IDENTIFY ── */
+  function renderIdentify(q){
+    const ch=q.ch,info=DB[ch];
+    const pool=ALL_CHARS.filter(k=>k!==ch&&DB[k].cat===info.cat);
+    const opts=shuffle([ch,...pick(pool.length>=3?pool:ALL_CHARS.filter(k=>k!==ch),3)]);
+    $('ghtp').textContent='Identify · See Braille, name letter · 👁️';
+    $('acard').innerHTML=`
+      <div class="abadge">👁️ IDENTIFY</div>
+      <div class="aq">આ બ્રેઇલ = ?<br><small>Identify the letter for this Braille pattern</small></div>
+      ${bCell(info.d,'lg')}<div style="font-size:.74rem;color:var(--mut)">Dots: ${ds(info.d)}</div>
+      <div class="qg" role="group">${opts.map((o,i)=>{const oi=DB[o];return`<button class="qo" onclick="G.onQuiz('${o}','${ch}',this)" data-v="${o}" aria-label="${o}${oi?' '+oi.r:''}"><span>${o}</span>${oi?`<span class="qr">${oi.r}</span>`:''}</button>`}).join('')}</div>`;
+    ann(`Identify: Braille dots ${ds(info.d)}. What letter?`);
+  }
+
+  /* ── ACTIVITY 5: SPELL ── */
+  function renderSpell(q){
+    const ch=q.ch,info=DB[ch];
+    const wrongs=pick(ALL_CHARS.filter(k=>k!==ch),5);
+    const opts=shuffle([ch,...wrongs]);
+    $('ghtp').textContent='Spell · Tap the letter · 🔤';
+    $('acard').innerHTML=`
+      <div class="abadge">🔤 SPELL</div>
+      <div class="aq">બ્રેઇલ જોઈ ગુજરાતી અક્ષર ટેપ કરો<br><small>Tap the Gujarati letter matching this Braille</small></div>
+      ${bCell(info.d,'lg')}<div style="font-size:.74rem;color:var(--mut)">Dots: ${ds(info.d)}</div>
+      <div class="sp-opts" role="group">${opts.map(o=>`<button class="so" onclick="G.onSpell('${o}','${ch}',this)" data-v="${o}" aria-label="${o}">${o}</button>`).join('')}</div>`;
+    ann(`Spell: Tap letter for dots ${ds(info.d)}`);
+  }
+  function onSpell(sel,correct,btn){
+    if(cur.awaitNext)return;cur.awaitNext=true;SFX.click();
+    const ok=sel===correct;ok?markOk():markWrong();
+    document.querySelectorAll('.so').forEach(b=>{b.disabled=true;if(b.dataset.v===correct){b.style.borderColor='var(--green)';b.style.color='var(--green)'}else if(b===btn&&!ok){b.style.borderColor='var(--red)';b.style.color='var(--red)'}});
+    showFB(ok,correct);ann(ok?`Correct! ${correct}`:`Wrong. Answer: ${correct}`);
+    setTimeout(nextQ,1700);
+  }
+
+  /* ── ACTIVITY 6: MEMORY CARD GAME ── */
+  function renderMemory(q){
+    const chars=q.chars||LEVELS[cur.lvIdx].chars||[];
+    const pool=pick(chars.filter(c=>DB[c]),4);
+    // 8 cards: 4 pairs (letter + braille)
+    const pairs=pool.flatMap(ch=>[{id:ch+'_L',ch,side:'letter'},{id:ch+'_B',ch,side:'braille'}]);
+    cur.memCards=shuffle(pairs);
+    cur.memFlipped=[];cur.memMatched=0;cur.memMoves=0;cur.memLock=false;
+    $('ghtp').textContent='Memory · Find pairs · 🃏';
+    $('acard').innerHTML=`
+      <div class="abadge">🃏 MEMORY GAME</div>
+      <div class="aq">Related cards ≈ match letter+Braille pair<br><small>Tap cards to find matching pairs</small></div>
+      <div class="mem-info" id="memInfo">Pairs found: 0/4 · Moves: 0</div>
+      <div class="mem-grid cols4" id="memGrid" role="group" aria-label="Memory card grid">
+        ${cur.memCards.map((card,i)=>`
+          <div class="mcard" id="mc${i}" onclick="G.flipMem(${i})" role="button" tabindex="0"
+            onkeydown="if(event.key==='Enter')G.flipMem(${i})"
+            aria-label="Card ${i+1}, face down">
+            <div class="mfront">?</div>
+            <div class="mback">${card.side==='letter'?`<span style="font-family:'Noto Sans Gujarati',sans-serif;font-size:1.4rem">${card.ch}</span>`:''}</div>
+            <div class="mbrail">${card.side==='braille'?bCell(DB[card.ch].d,'sm'):''}</div>
+          </div>`).join('')}
+      </div>`;
+    ann('Memory game: Tap cards to flip. Match Gujarati letters with their Braille cells.');
+  }
+  function flipMem(i){
+    if(cur.memLock||cur.awaitNext)return;
+    const card=cur.memCards[i],el=$('mc'+i);
+    if(el.classList.contains('matched')||el.classList.contains('revealed'))return;
+    SFX.memory();el.classList.add('revealed');
+    el.setAttribute('aria-label',`Card ${i+1}: ${card.side==='letter'?card.ch:'Braille for '+card.ch}`);
+    cur.memFlipped.push(i);
+    if(cur.memFlipped.length===2){
+      cur.memLock=true;cur.memMoves++;
+      const [a,b]=cur.memFlipped;
+      const ca=cur.memCards[a],cb=cur.memCards[b];
+      if(ca.ch===cb.ch&&ca.side!==cb.side){
+        SFX.match();
+        setTimeout(()=>{
+          [$('mc'+a),$('mc'+b)].forEach(e=>e.classList.add('matched'));
+          cur.memMatched++;cur.memFlipped=[];cur.memLock=false;
+          $('memInfo').textContent=`Pairs: ${cur.memMatched}/4 · Moves: ${cur.memMoves}`;
+          ann(`Match! ${ca.ch}`);
+          if(cur.memMatched===4){markOk();cur.awaitNext=true;checkBadge('memory_full');showFB(true,'',`Memory complete in ${cur.memMoves} moves!`);setTimeout(nextQ,1800)}
+        },500);
+      } else {
+        SFX.wrong();
+        setTimeout(()=>{
+          [$('mc'+a),$('mc'+b)].forEach(e=>{e.classList.add('wrong-flip');e.classList.remove('revealed')});
+          setTimeout(()=>[$('mc'+a),$('mc'+b)].forEach(e=>e.classList.remove('wrong-flip')),500);
+          cur.memFlipped=[];cur.memLock=false;
+          $('memInfo').textContent=`Pairs: ${cur.memMatched}/4 · Moves: ${cur.memMoves}`;
+        },800);
+      }
+    }
+  }
+
+  /* ── ACTIVITY 7: TRACE ── */
+  function renderTrace(q){
+    const ch=q.ch,info=DB[ch];
+    const order=info.d.map((v,i)=>v?i:null).filter(n=>n!==null);
+    cur.traceOrder=order;cur.traceDone=0;
+    $('ghtp').textContent='Trace · Follow the dot order · 🖊️';
+    $('acard').innerHTML=`
+      <div class="abadge">🖊️ TRACE</div>
+      <div class="aq"><span style="font-family:'Noto Sans Gujarati',sans-serif;font-size:2.2rem;color:var(--gold)">${ch}</span><br><span style="font-size:.82rem;color:var(--tx2)">${info.r}</span><br><small>Tap the highlighted (blue) dot in sequence</small></div>
+      <div class="trace-wrap">
+        <div class="trace-step" id="traceStep">Tap dot <span id="traceTarget">${order[0]+1}</span> to start</div>
+        <div class="trace-cell">
+          <div class="trace-row">${tBtn(0,'Dot 1 top-left')}${tBtn(3,'Dot 4 top-right')}</div>
+          <div class="trace-row">${tBtn(1,'Dot 2 mid-left')}${tBtn(4,'Dot 5 mid-right')}</div>
+          <div class="trace-row">${tBtn(2,'Dot 3 bot-left')}${tBtn(5,'Dot 6 bot-right')}</div>
+        </div>
+        <div class="trace-progress" id="traceP">Step 1 of ${order.length}</div>
+      </div>`;
+    // highlight first target
+    highlightTrace();
+    ann(`Trace: Tap dot ${order[0]+1} first for ${ch}`);
+  }
+  function tBtn(i,lbl){return`<button class="tdb" id="tdb${i}" onclick="G.onTrace(${i})" aria-label="${lbl}" aria-pressed="false">${i+1}</button>`}
+  function highlightTrace(){
+    const target=cur.traceOrder[cur.traceDone];
+    document.querySelectorAll('.tdb').forEach((b,i)=>{b.classList.toggle('target',i===target&&!b.classList.contains('done'))});
+  }
+  function onTrace(i){
+    if(cur.awaitNext)return;
+    const target=cur.traceOrder[cur.traceDone];
+    if(i===target){
+      SFX.dot();
+      const b=$('tdb'+i);b.classList.remove('target');b.classList.add('done');b.setAttribute('aria-pressed','true');
+      cur.traceDone++;
+      if(cur.traceDone>=cur.traceOrder.length){
+        cur.awaitNext=true;markOk();
+        $('traceStep').textContent='✅ Perfect trace!';$('traceP').textContent='';
+        showFB(true,cur.qs[cur.qi].ch,`Dots: ${ds(DB[cur.qs[cur.qi].ch].d)}`);
+        ann(`Trace complete! ${cur.qs[cur.qi].ch}`);
+        setTimeout(nextQ,1800);
+      } else {
+        $('traceTarget').textContent=cur.traceOrder[cur.traceDone]+1;
+        $('traceP').textContent=`Step ${cur.traceDone+1} of ${cur.traceOrder.length}`;
+        highlightTrace();ann(`Good! Tap dot ${cur.traceOrder[cur.traceDone]+1} next`);
+      }
+    } else {
+      SFX.wrong();const b=$('tdb'+i);b.classList.add('wrong');setTimeout(()=>b.classList.remove('wrong'),300);
+      ann(`Wrong. Tap dot ${cur.traceOrder[cur.traceDone]+1}`);
+    }
+  }
+
+  /* ══════ SCORING / STATE ══════ */
+  function markOk(){
+    SFX.correct();cur.correct++;cur.streak++;cur.bestStreak=Math.max(cur.bestStreak,cur.streak);
+    S.xp+=10+(cur.streak>2?5:0);S.totalStreak=Math.max(S.totalStreak,cur.streak);
+    updXP();
+    if(cur.streak>1){$('strp').style.display='block';$('strp').textContent=`🔥${cur.streak}`;if(cur.streak%5===0)SFX.streak()}
+    const ch=cur.qs[cur.qi]?.ch;if(ch)S.mastered.add(ch);
+    checkBadge('first_correct');
+    if(cur.streak>=5)checkBadge('streak5');
+    if(cur.streak>=10)checkBadge('streak10');
+    checkBadge('mastered20');checkBadge('mastered50');
+    if(S.xp>=500)checkBadge('xp500');
+  }
+  function markWrong(){SFX.wrong();cur.wrong++;cur.streak=0;cur.lives=Math.max(0,cur.lives-1);$('strp').style.display='none'}
+  function updTop(){
+    const tot=cur.correct+cur.wrong;
+    $('sco').textContent=tot?Math.round(cur.correct/tot*100)+'%':'—';
+    $('lvsd').textContent='❤️'.repeat(Math.max(0,cur.lives))+'🖤'.repeat(Math.max(0,3-cur.lives));
+  }
+  function updXP(){
+    SFX.xp();const xpLvl=Math.max(1,Math.floor(S.xp/100)+1),xpPct=(S.xp%100);
+    $('gxpfill').style.width=xpPct+'%';$('gxpv').textContent=S.xp;$('gxpLvl').textContent=xpLvl;
+  }
+  function showFB(ok,ch,extra=''){
+    const fbb=$('fb'),info=ch?DB[ch]:null;
+    fbb.className='fb show '+(ok?'ok':'bad');
+    fbb.innerHTML=ok
+      ?`<div>✅ <span class="fbg">સાચો! Correct!</span>${info?` <strong>${ch}</strong> (${info.r})`:ch?` <strong>${ch}</strong>`:''}</div>${extra?`<div class="fbe">${extra}</div>`:''}`
+      :`<div>❌ <span class="fbg">ખોટો! Wrong!</span>${info?` Answer: <strong>${ch}</strong> (${info.r})`:ch?` <strong>${ch}</strong>`:''}</div>${extra?`<div class="fbe">${extra}</div>`:''}`;
+  }
+  function hideFB(){const f=$('fb');f.className='fb';f.innerHTML=''}
+  function nextQ(){cur.qi++;renderQ()}
+
+  /* ══════ BADGE SYSTEM ══════ */
+  function checkBadge(id){
+    if(S.earned.has(id))return;
+    let earn=false;
+    if(id==='first_correct'&&cur.correct>=1)earn=true;
+    if(id==='streak5'&&cur.streak>=5)earn=true;
+    if(id==='streak10'&&cur.streak>=10)earn=true;
+    if(id==='level1'&&S.scores[0]>=70)earn=true;
+    if(id==='level5'&&S.scores[4]>=70)earn=true;
+    if(id==='level10'&&S.scores[9]>=70)earn=true;
+    if(id==='perfect'&&cur.correct>0&&cur.wrong===0)earn=true;
+    if(id==='mastered20'&&S.mastered.size>=20)earn=true;
+    if(id==='mastered50'&&S.mastered.size>=50)earn=true;
+    if(id==='speed50'&&cur.spd&&cur.spd.score>=50)earn=true;
+    if(id==='memory_full'&&cur.memMatched>=4)earn=true;
+    if(id==='xp500'&&S.xp>=500)earn=true;
+    if(earn){S.earned.add(id);cur.newBadgesThisRound.push(id);SFX.badge();toast(`🏅 Badge unlocked: ${BADGES.find(b=>b.id===id)?.name||id}`,3000)}
+  }
+
+  /* ══════ END LEVEL ══════ */
+  function endLevel(){
+    const tot=cur.correct+cur.wrong||1,pct=Math.round(cur.correct/tot*100);
+    const ok=pct>=70;
+    let stars=0;if(pct>=95)stars=3;else if(pct>=80)stars=2;else if(pct>=70)stars=1;
+    if(ok){
+      S.stars[cur.lvIdx]=Math.max(stars,S.stars[cur.lvIdx]||0);
+      S.scores[cur.lvIdx]=Math.max(pct,S.scores[cur.lvIdx]||0);
+      if(cur.lvIdx+1<LEVELS.length&&!S.unlocked.includes(cur.lvIdx+1))S.unlocked.push(cur.lvIdx+1);
+      SFX.levelUp();if(pct===100)confetti();
+    }else SFX.wrong();
+    // Badge checks
+    if(ok&&cur.lvIdx===0)checkBadge('level1');
+    if(ok&&cur.lvIdx===4)checkBadge('level5');
+    if(ok&&cur.lvIdx===9)checkBadge('level10');
+    if(pct===100)checkBadge('perfect');
+
+    $('rico').textContent=ok?'🏆':'💪';
+    $('rtitle').textContent=ok?'LEVEL COMPLETE!':'KEEP TRYING!';
+    $('rtitle').style.color=ok?'var(--gold)':'var(--amber)';
+    $('rstars').textContent='★'.repeat(stars)+'☆'.repeat(3-stars);
+    $('rmsg').innerHTML=ok?`<span>🌸 શાબ્બાશ! ${cur.lvIdx+1===LEVELS.length?'All 10 levels done! 🎉':'Next level unlocked!'}</span>`:`<span>💪 70% જોઈએ. Try again!</span>`;
+    $('rstats').innerHTML=`
+      <div class="rsr"><span>✅ Correct</span><span>${cur.correct}</span></div>
+      <div class="rsr"><span>❌ Wrong</span><span>${cur.wrong}</span></div>
+      <div class="rsr"><span>🔥 Best Streak</span><span>${cur.bestStreak}</span></div>
+      <div class="rsr"><span>💡 Hints</span><span>${cur.hintsUsed}</span></div>
+      <div class="rsr"><span>⭐ Score</span><span>${pct}%</span></div>
+      <div class="rsr"><span>🧠 XP Earned</span><span>+${cur.correct*10}</span></div>`;
+    const nb=$('newBadges');nb.innerHTML='';
+    cur.newBadgesThisRound.forEach(id=>{
+      const b=BADGES.find(b=>b.id===id);if(!b)return;
+      const d=document.createElement('div');d.className='nb';d.innerHTML=`${b.icon} ${b.name}`;nb.appendChild(d);
+    });
+    $('btnNext').textContent=(ok&&cur.lvIdx+1>=LEVELS.length)?'🏆 MASTER!':'NEXT LEVEL →';
+    show('result');renderHome();
+    ann(`Level ${ok?'complete':'failed'}. Score: ${pct}%. Stars: ${stars}`);
+  }
+
+  function nextOrMaster(){
+    SFX.click();const pct=cur.correct/(cur.correct+cur.wrong||1)*100;
+    if(pct>=70&&cur.lvIdx+1>=LEVELS.length){show('master');SFX.levelUp();confetti();ann('Congratulations! Gujarati Braille Master!');return}
+    if(pct>=70)startLevel(cur.lvIdx+1);else retry();
+  }
+  function retry(){SFX.click();startLevel(cur.lvIdx)}
+
+  /* ══════ HINT ══════ */
+  function useHint(){
+    if(cur.awaitNext||cur.hintsLeft<=0)return;
+    const q=cur.qs[cur.qi];if(!q||!DB[q.ch])return;
+    SFX.hint();cur.hintsLeft--;cur.hintsUsed++;
+    $('hcnt').textContent=cur.hintsLeft;if(cur.hintsLeft===0)$('hintbtn').disabled=true;
+    const info=DB[q.ch];const dstr=ds(info.d);
+    toast(`💡 ${q.ch} (${info.r}) — Dots: ${dstr}`,3000);
+    ann(`Hint: ${q.ch} is ${info.r}, dots: ${dstr}`);
+    if(q.type==='draw'){
+      const first=info.d.findIndex(v=>v);
+      if(first>=0&&!cur.drawDots[first]){
+        const b=$('db'+first);if(b){b.classList.add('hint-dot');setTimeout(()=>b&&b.classList.remove('hint-dot'),2000)}
+      }
+    }
+    if(q.type==='trace'){
+      const tgt=cur.traceOrder[cur.traceDone];
+      const b=$('tdb'+tgt);if(b){b.classList.add('hint-dot');setTimeout(()=>b&&b.classList.remove('hint-dot'),2000)}
+    }
+  }
+
+  /* ══════ REF MINI ══════ */
+  function buildRefMini(chars){
+    $('refm').innerHTML=`<div style="font-size:.63rem;color:var(--mut);margin-bottom:8px;text-align:center;letter-spacing:1px">BHARATI BRAILLE REFERENCE · 🟡=Raised dot</div><div class="rmg">${chars.filter(c=>DB[c]).map(c=>rmChip(c)).join('')}</div>`;
+  }
+  function toggleRef(){
+    const p=$('refm'),b=$('reftoggle');const open=p.classList.toggle('open');b.setAttribute('aria-expanded',open.toString());ann(open?'Reference opened':'Reference closed');
+  }
+
+  /* ══════ SOUND TOGGLE ══════ */
+  function toggleSound(){
+    const m=SFX.toggle();$('soundBtn').textContent=m?'🔇':'🔊';toast(m?'Sound off':'Sound on');
+  }
+
+  /* ══════ EXPOSE ══════ */
+  return{
+    goHome,openChart,filterChart,openFlash,flipFlash,flashKnow,flashNav,
+    openSpeed,onSpeed,
+    startLevel,startGroupGame,
+    onQuiz,tDot,check,mL,mR,flipMem,onTrace,onSpell,
+    useHint,toggleRef,toggleSound,nextOrMaster,retry,
+    renderHome,
+  };
+})();
+
+// Boot
+G.renderHome();
+</script>
+</body>
+</html>
